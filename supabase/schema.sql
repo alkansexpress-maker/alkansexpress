@@ -148,9 +148,12 @@ language sql
 stable
 security definer
 set search_path = ''
-as $
-  select public.is_admin();
-$;
+as $$
+  select exists (
+    select 1 from public.profiles p
+    where p.id = (select auth.uid()) and p.role = 'admin'
+  );
+$$;
 
 alter table public.profiles enable row level security;
 alter table public.couriers enable row level security;
