@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { ArrowRight, PackageCheck, MapPin, ShieldCheck, Clock3, Menu, X, Truck, FileText, ShoppingBag, Package, CarFront, UserRound, ChevronRight, LogOut, ClipboardList, RefreshCw } from 'lucide-react'
+import { ArrowRight, PackageCheck, MapPin, ShieldCheck, Clock3, Menu, X, Truck, FileText, ShoppingBag, Package, CarFront, UserRound, ChevronRight, LogOut, ClipboardList, RefreshCw, Megaphone, Save, Sparkles } from 'lucide-react'
 import { getSupabaseClient } from './lib/supabase'
 
 const supabase = getSupabaseClient()
@@ -66,9 +66,13 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
+  const [promoPrice, setPromoPrice] = useState(200)
+  const [promoPriceInput, setPromoPriceInput] = useState('200')
+  const [savingPromoPrice, setSavingPromoPrice] = useState(false)
 
   const isConfigured = Boolean(supabase)
   const isAdmin = profile?.role === 'admin'
+  const formattedPromoPrice = promoPrice.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
   async function loadProfile(userId: string) {
     if (!supabase) return
@@ -212,6 +216,21 @@ export default function App() {
           <div className="pin pin-one"><MapPin size={21}/></div><div className="pin pin-two"><PackageCheck size={21}/></div>
           <div className="art-caption"><b>Da recolha à entrega.</b><span>Simples, seguro e organizado.</span></div>
         </div>
+      </section>
+
+      <section className="advertising-section" aria-label="Espaço publicitário">
+        <div className="ad-copy">
+          <span className="ad-kicker"><Megaphone size={15}/> ESPAÇO PUBLICITÁRIO</span>
+          <h2>A sua marca.<br/><em>Em destaque.</em></h2>
+          <p>Chegue a novos clientes enquanto eles procuram serviços de recolha e entrega.</p>
+          <div className="ad-price"><small>VALOR PROMOCIONAL</small><strong>{formattedPromoPrice} <span>Kz</span></strong><small>Por espaço publicitário</small></div>
+        </div>
+        <div className="ad-visual">
+          <div className="ad-orbit orbit-one"></div><div className="ad-orbit orbit-two"></div>
+          <div className="ad-promo-card"><Sparkles size={25}/><b>ANUNCIE<br/>AQUI</b><span>Visibilidade para o seu negócio</span></div>
+          <span className="ad-tag">ALKAN EXPRESS</span>
+        </div>
+        {isAdmin && <div className="ad-admin-control"><label htmlFor="promo-price">Preço do anúncio (Kz)</label><div><input id="promo-price" type="number" min="0" step="0.01" value={promoPriceInput} onChange={e => setPromoPriceInput(e.target.value)}/><button className="btn btn-ad-save" onClick={savePromoPrice} disabled={savingPromoPrice}><Save size={15}/>{savingPromoPrice ? 'A guardar…' : 'Guardar preço'}</button></div><small>Este valor é apresentado publicamente na área do cliente.</small></div>}
       </section>
 
       <section className="service-section" id="servicos">
