@@ -1,6 +1,7 @@
-import { FormEvent, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import type { FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { ArrowRight, PackageCheck, MapPin, ShieldCheck, Clock3, Menu, X, Truck, FileText, ShoppingBag, Package, CarFront, MessageCircle, UserRound, ChevronRight, LogOut, ClipboardList, RefreshCw } from 'lucide-react'
+import { ArrowRight, PackageCheck, MapPin, ShieldCheck, Clock3, Menu, X, Truck, FileText, ShoppingBag, Package, CarFront, UserRound, ChevronRight, LogOut, ClipboardList, RefreshCw } from 'lucide-react'
 import { getSupabaseClient } from './lib/supabase'
 
 const supabase = getSupabaseClient()
