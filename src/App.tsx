@@ -1,5 +1,9 @@
-import { useState } from 'react'
-import { ArrowRight, PackageCheck, MapPin, ShieldCheck, Clock3, Menu, X, Truck, FileText, ShoppingBag, Package, CarFront, MessageCircle, UserRound, ChevronRight } from 'lucide-react'
+import { FormEvent, useEffect, useMemo, useState } from 'react'
+import type { Session } from '@supabase/supabase-js'
+import { ArrowRight, PackageCheck, MapPin, ShieldCheck, Clock3, Menu, X, Truck, FileText, ShoppingBag, Package, CarFront, MessageCircle, UserRound, ChevronRight, LogOut, ClipboardList, RefreshCw } from 'lucide-react'
+import { getSupabaseClient } from './lib/supabase'
+
+const supabase = getSupabaseClient()
 
 const services = [
   { icon: FileText, title: 'Documentos', desc: 'Recolha e entrega segura de documentos.' },
@@ -8,11 +12,172 @@ const services = [
   { icon: CarFront, title: 'Peças automóveis', desc: 'Transporte de peças pequenas.' },
 ]
 
+const statusLabels: Record<string, string> = {
+  submitted: 'Submetido',
+  under_review: 'Em validação',
+  approved: 'Aprovado',
+  courier_assigned: 'Estafeta atribuído',
+  collecting: 'Em recolha',
+  delivering: 'Em entrega',
+  completed: 'Concluído',
+  rejected: 'Rejeitado',
+  needs_information: 'A aguardar esclarecimentos',
+}
+
+const categories = [
+  ['documents', 'Documentos'],
+  ['shopping', 'Compras em lojas'],
+  ['parcels', 'Encomendas'],
+  ['products', 'Produtos'],
+  ['auto_parts', 'Peças automóveis'],
+  ['other', 'Outros'],
+]
+
+type Profile = { id: string; full_name: string; phone: string | null; role: 'customer' | 'admin' }
+type Order = {
+  id: string
+  reference: string
+  customer_name: string
+  customer_phone: string
+  category: string
+  description: string
+  pickup_address: string
+  destination_address: string
+  observations: string | null
+  status: string
+  price: number | null
+  created_at: string
+}
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
-  const [mode, setMode] = useState<'cliente' | 'admin'>('cliente')
   const [showLogin, setShowLogin] = useState(false)
   const [showRequest, setShowRequest] = useState(false)
+  const [session, setSession] = useState<Session | null>(null)
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [orders, setOrders] = useState<Order[]>([])
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login')
+  const [authEmail, setAuthEmail] = useState('')
+  const [authPassword, setAuthPassword] = useState('')
+  const [authName, setAuthName] = useState('')
+  const [authPhone, setAuthPhone] = useState('')
+  const [request, setRequest] = useState({ customer_name: '', customer_phone: '', category: 'documents', description: '', pickup_address: '', destination_address: '', observations: '' })
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+
+  const isConfigured = Boolean(supabase)
+  const isAdmin = profile?.role === 'admin'
+
+  async function loadProfile(userId: string) {
+    if (!supabase) return
+    const { data, error } = await supabase.from('profiles').select('id,full_name,phone,role').eq('id', userId).maybeSingle()
+    if (error) { setError(error.message); return }
+    setProfile(data as Profile | null)
+  }
+
+  async function loadOrders(userId: string, admin: boolean) {
+    if (!supabase) return
+    let query = supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(100)
+    if (!admin) query = query.eq('customer_id', userId)
+    const { data, error } = await query
+    if (error) { setError(error.message); return }
+    setOrders((data || []) as Order[])
+  }
+
+  useEffect(() => {
+    if (!supabase) return
+    let alive = true
+    supabase.auth.getSession().then(async ({ data }) => {
+      if (!alive) return
+      setSession(data.session)
+      if (data.session) await loadProfile(data.session.user.id)
+    })
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession)
+      if (!nextSession) { setProfile(null); setOrders([]) }
+    })
+    return () => { alive = false; listener.subscription.unsubscribe() }
+  }, [])
+
+  useEffect(() => {
+    if (session && profile) void loadOrders(session.user.id, profile.role === 'admin')
+  }, [session, profile])
+
+  useEffect(() => {
+    if (profile && showRequest) setRequest(v => ({ ...v, customer_name: profile.full_name || '', customer_phone: profile.phone || '' }))
+  }, [profile, showRequest])
+
+  const formattedOrders = useMemo(() => orders, [orders])
+
+  async function handleAuth(event: FormEvent) {
+    event.preventDefault()
+    if (!supabase) return
+    setBusy(true); setError(''); setMessage('')
+    try {
+      if (authMode === 'register') {
+        const { data, error } = await supabase.auth.signUp({
+          email: authEmail,
+          password: authPassword,
+          options: { data: { full_name: authName, phone: authPhone } },
+        })
+        if (error) throw error
+        if (data.session) {
+          await loadProfile(data.session.user.id)
+          setMessage('Conta criada com sucesso. Já podes utilizar a ALKAN EXPRESS.')
+        } else {
+          setMessage('Registo recebido. Confirma o teu endereço de email através da mensagem enviada pelo Supabase para ativar a conta.')
+        }
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({ email: authEmail, password: authPassword })
+        if (error) throw error
+        await loadProfile(data.user.id)
+        setMessage('Sessão iniciada com sucesso.')
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível autenticar.')
+    } finally { setBusy(false) }
+  }
+
+  async function handleSignOut() {
+    if (!supabase) return
+    await supabase.auth.signOut()
+    setProfile(null); setOrders([]); setMessage('Sessão terminada.')
+  }
+
+  async function handleRequest(event: FormEvent) {
+    event.preventDefault()
+    if (!supabase || !session) { setError('Inicia sessão para submeter um pedido.'); return }
+    setBusy(true); setError(''); setMessage('')
+    try {
+      const { data, error } = await supabase.from('orders').insert({
+        customer_id: session.user.id,
+        customer_name: request.customer_name,
+        customer_phone: request.customer_phone,
+        category: request.category,
+        description: request.description,
+        pickup_address: request.pickup_address,
+        destination_address: request.destination_address,
+        observations: request.observations || null,
+      }).select('reference').single()
+      if (error) throw error
+      setMessage('Pedido submetido com sucesso. Referência: ' + data.reference)
+      setShowRequest(false)
+      setRequest(v => ({ ...v, description: '', pickup_address: '', destination_address: '', observations: '' }))
+      await loadOrders(session.user.id, isAdmin)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível submeter o pedido.')
+    } finally { setBusy(false) }
+  }
+
+  async function changeOrderStatus(orderId: string, status: string) {
+    if (!supabase) return
+    setBusy(true); setError('')
+    const { error } = await supabase.from('orders').update({ status }).eq('id', orderId)
+    if (error) setError(error.message)
+    else if (session) await loadOrders(session.user.id, true)
+    setBusy(false)
+  }
 
   return <div className="app-shell">
     <header className="topbar">
@@ -20,13 +185,15 @@ export default function App() {
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
         <a href="#servicos" onClick={() => setMenuOpen(false)}>Serviços</a>
         <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
-        <button className="nav-login" onClick={() => {setShowLogin(true);setMenuOpen(false)}}><UserRound size={16}/> Entrar</button>
+        {session ? <button className="nav-login" onClick={handleSignOut}><LogOut size={16}/> Sair</button> : <button className="nav-login" onClick={() => {setAuthMode('login');setShowLogin(true);setMenuOpen(false)}}><UserRound size={16}/> Entrar</button>}
         <button className="btn btn-primary nav-cta" onClick={() => {setShowRequest(true);setMenuOpen(false)}}>Solicitar entrega <ArrowRight size={16}/></button>
       </nav>
       <button className="menu-toggle" aria-label="Abrir menu" onClick={() => setMenuOpen(!menuOpen)}>{menuOpen ? <X/> : <Menu/>}</button>
     </header>
 
     <main>
+      {message && <div className="global-message" role="status">{message}<button onClick={() => setMessage('')} aria-label="Fechar"><X size={15}/></button></div>}
+      {error && <div className="global-error" role="alert">{error}<button onClick={() => setError('')} aria-label="Fechar"><X size={15}/></button></div>}
       <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow"><span/> SERVIÇO DE RECOLHA E ENTREGA</div>
@@ -50,9 +217,48 @@ export default function App() {
       </section>
 
       <section className="how-section" id="como-funciona"><div className="how-intro"><div className="eyebrow">PROCESSO SIMPLES</div><h2>Três passos.<br/><em>Sem complicações.</em></h2><p>O pedido só avança depois da validação da nossa equipa. Mantém o controlo desde o primeiro momento.</p><button className="btn btn-primary" onClick={() => setShowRequest(true)}>Começar agora <ArrowRight size={17}/></button></div><div className="steps"><div className="step"><span>01</span><div><h3>Faça o seu pedido</h3><p>Indique o que pretende, os locais e os detalhes necessários.</p></div></div><div className="step"><span>02</span><div><h3>A equipa valida</h3><p>A administração analisa o pedido e confirma o serviço e o preço.</p></div></div><div className="step"><span>03</span><div><h3>Acompanhe a entrega</h3><p>Consulte o estado do pedido até à sua conclusão.</p></div></div></div></section>
+
+      {session && <section className="account-section">
+        <div className="account-heading"><div><div className="eyebrow">{isAdmin ? 'PAINEL DE ADMINISTRAÇÃO' : 'ÁREA DO CLIENTE'}</div><h2>{isAdmin ? 'Gestão de pedidos' : 'Os meus pedidos'}</h2><p>Bem-vindo{profile?.full_name ? ', ' + profile.full_name : ''}.</p></div><button className="refresh-btn" onClick={() => profile && loadOrders(session.user.id, isAdmin)}><RefreshCw size={15}/> Atualizar</button></div>
+        {!isConfigured && <p>Configuração do serviço indisponível.</p>}
+        {formattedOrders.length === 0 ? <div className="empty-orders"><ClipboardList size={30}/><b>Ainda não existem pedidos.</b><span>Quando submeter um pedido, ele aparecerá aqui.</span></div> :
+          <div className="orders-list">{formattedOrders.map(order => <article className="order-card" key={order.id}>
+            <div className="order-card-top"><b>{order.reference}</b><span className={'status-pill status-' + order.status}>{statusLabels[order.status] || order.status}</span></div>
+            {isAdmin && <p className="order-customer">{order.customer_name} · {order.customer_phone}</p>}
+            <p>{order.description}</p><div className="order-route"><span><MapPin size={14}/> {order.pickup_address}</span><ArrowRight size={14}/><span><MapPin size={14}/> {order.destination_address}</span></div>
+            <div className="order-meta"><span>{new Date(order.created_at).toLocaleString('pt-PT')}</span><span>{order.price == null ? 'Preço por confirmar' : order.price.toLocaleString('pt-PT') + ' AOA'}</span></div>
+            {isAdmin && <div className="admin-actions"><label htmlFor={'status-' + order.id}>Estado do pedido</label><select id={'status-' + order.id} value={order.status} disabled={busy} onChange={e => changeOrderStatus(order.id, e.target.value)}>{Object.entries(statusLabels).map(([value,label]) => <option value={value} key={value}>{label}</option>)}</select></div>}
+          </article>)}</div>}
+      </section>}
     </main>
     <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><PackageCheck size={20}/></span><span>ALKAN <b>EXPRESS</b><small>RECOLHAS & ENTREGAS</small></span></a><span>© {new Date().getFullYear()} ALKAN EXPRESS. Todos os direitos reservados.</span><span>Serviço com validação administrativa.</span></footer>
 
-    {(showLogin || showRequest) && <div className="modal-backdrop" onClick={() => {setShowLogin(false);setShowRequest(false)}}><div className="modal" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => {setShowLogin(false);setShowRequest(false)}}><X size={20}/></button><div className="modal-symbol"><PackageCheck/></div><div className="eyebrow">ALKAN EXPRESS</div><h2>{showLogin ? 'Aceda à sua conta' : 'Vamos preparar o seu pedido'}</h2><p>{showLogin ? 'A autenticação será disponibilizada após a ligação segura à plataforma.' : 'O formulário de pedido será ativado com a conta e base de dados Supabase.'}</p><div className="notice"><ShieldCheck size={18}/> {showLogin ? 'Os seus pedidos serão privados e acessíveis apenas à sua conta.' : 'Todos os pedidos aguardam validação da administração.'}</div><button className="btn btn-primary btn-full" onClick={() => {setShowLogin(false);setShowRequest(false)}}>Entendi</button></div></div>}
+    {(showLogin || showRequest) && <div className="modal-backdrop" onClick={() => {setShowLogin(false);setShowRequest(false);setError('')}}><div className="modal modal-wide" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => {setShowLogin(false);setShowRequest(false)}}><X size={20}/></button><div className="modal-symbol"><PackageCheck/></div><div className="eyebrow">ALKAN EXPRESS</div>
+      {showLogin ? <>
+        <h2>{authMode === 'login' ? 'Aceda à sua conta' : 'Criar conta de cliente'}</h2>
+        <form className="app-form" onSubmit={handleAuth}>
+          {authMode === 'register' && <><label>Nome completo<input required value={authName} onChange={e => setAuthName(e.target.value)} placeholder="O seu nome"/></label><label>Telefone<input required value={authPhone} onChange={e => setAuthPhone(e.target.value)} placeholder="+244 9xx xxx xxx"/></label></>}
+          <label>Email<input type="email" required value={authEmail} onChange={e => setAuthEmail(e.target.value)} placeholder="nome@email.com"/></label>
+          <label>Palavra-passe<input type="password" minLength={6} required value={authPassword} onChange={e => setAuthPassword(e.target.value)} placeholder="Mínimo 6 caracteres"/></label>
+          <button className="btn btn-primary btn-full" disabled={busy}>{busy ? 'A processar…' : authMode === 'login' ? 'Entrar' : 'Criar conta'}</button>
+        </form>
+        <button className="switch-auth" onClick={() => {setAuthMode(authMode === 'login' ? 'register' : 'login');setError('');setMessage('')}}>{authMode === 'login' ? 'Ainda não tens conta? Criar conta' : 'Já tens conta? Entrar'}</button>
+        {message && <p className="inline-success">{message}</p>}
+      </> : <>
+        <h2>Preparar um pedido</h2>
+        {!session ? <div className="notice"><ShieldCheck size={18}/> Para submeter e acompanhar pedidos, primeiro inicia sessão ou cria uma conta de cliente.<button className="btn btn-primary btn-full" onClick={() => {setShowRequest(false);setAuthMode('login');setShowLogin(true)}}>Entrar ou criar conta</button></div> :
+          <form className="app-form" onSubmit={handleRequest}>
+            <label>Nome completo<input required value={request.customer_name} onChange={e => setRequest({...request, customer_name:e.target.value})}/></label>
+            <label>Telefone<input required value={request.customer_phone} onChange={e => setRequest({...request, customer_phone:e.target.value})}/></label>
+            <label>Categoria<select value={request.category} onChange={e => setRequest({...request, category:e.target.value})}>{categories.map(([v,l]) => <option value={v} key={v}>{l}</option>)}</select></label>
+            <label>Descrição do pedido<textarea required rows={3} value={request.description} onChange={e => setRequest({...request, description:e.target.value})} placeholder="Descreva o que pretende…"/></label>
+            <label>Local de recolha<input required value={request.pickup_address} onChange={e => setRequest({...request, pickup_address:e.target.value})} placeholder="Endereço ou ponto de referência"/></label>
+            <label>Local de entrega<input required value={request.destination_address} onChange={e => setRequest({...request, destination_address:e.target.value})} placeholder="Endereço ou ponto de referência"/></label>
+            <label>Observações (opcional)<textarea rows={2} value={request.observations} onChange={e => setRequest({...request, observations:e.target.value})}/></label>
+            <div className="notice"><ShieldCheck size={18}/> O pedido será submetido para validação. Nenhum serviço é aprovado automaticamente.</div>
+            <button className="btn btn-primary btn-full" disabled={busy}>{busy ? 'A submeter…' : 'Submeter pedido'}</button>
+          </form>}
+      </>}
+    </div></div>}
   </div>
 }
