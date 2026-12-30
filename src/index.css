@@ -124,3 +124,78 @@ footer{padding:24px 5%;gap:13px;align-items:flex-start;flex-direction:column}
 .global-message,.global-error{margin:11px 5%}.modal{padding:29px 22px;max-height:94vh}
 }
 @media(max-width:390px){.service-grid{grid-template-columns:1fr}.hero h1{font-size:37px}.hero-actions{align-items:flex-start;flex-direction:column;gap:16px}.account-heading{flex-direction:column}}
+
+
+/* ALKAN EXPRESS — identidade azul premium */
+:root{--green:#123b68;--green2:#18558d;--gold:#f0b84b;--muted:#687d91;--line:#e1eaf3;--soft:#eef4fa}
+body{background:#f7faff;color:#152d46}
+.topbar{background:rgba(255,255,255,.96);border-bottom-color:#e4edf6}
+.brand{color:#123b68}.brand b{color:#e2a52f}.brand-mark,.modal-symbol{background:linear-gradient(145deg,#15538a,#0d2d50);color:#ffd16c}
+.nav a:hover,.nav-login:hover{color:#df9f27}
+.btn-primary{background:linear-gradient(115deg,#15558f,#103b68);box-shadow:0 9px 22px #123b682c}
+.btn-primary:hover{background:linear-gradient(115deg,#1a659f,#154c7e)}
+.hero{padding-top:94px;padding-bottom:104px}
+.hero h1{color:#102f50;letter-spacing:-3.2px;font-size:clamp(46px,5.5vw,68px)}
+.hero h1 em,.how-intro h2 em{color:#e1a12d}
+.hero-art{background:radial-gradient(circle at 72% 22%,#367db0 0,#174d7d 42%,#0a294a 100%);box-shadow:0 26px 60px #0b315326}
+.art-glow{background:#64b7e52a}
+.route-line{border-color:#f0c66f;border-left-color:transparent;border-bottom-color:transparent}
+.delivery-icon{background:#eaf3fb;color:#15558f}
+.pin{background:#f2bd54;color:#123b68}.pin-two{background:#fff;color:#15558f}
+.service-section{background:linear-gradient(180deg,#edf4fb,#f7faff)}
+.section-heading h2,.how-intro h2,.account-heading h2{color:#12385e}
+.service-card{border-color:#e2ebf4;box-shadow:0 7px 22px #173b5b0b}
+.service-card:hover{border-color:#c5d9eb;box-shadow:0 16px 32px #173b5b17}
+.service-icon{background:#eaf3fb;color:#15558f}
+.service-card button{color:#c48a22}
+.steps{border-left-color:#dce8f2}.step>span{color:#15558f;background:#eaf3fb}
+.step h3{color:#17436d}
+.account-section{background:transparent}
+.order-card{border-color:#e0eaf3;box-shadow:0 6px 20px #123b680c}
+.order-card-top>b{color:#123b68}
+.status-pill{background:#fff5df;color:#946719}
+.status-completed,.status-approved,.status-courier_assigned{background:#e8f5ee;color:#28704a}
+.status-rejected{background:#fff0ef;color:#a33b2e}
+.status-delivering,.status-collecting{background:#e8f2fc;color:#205b91}
+.modal-backdrop{background:#071d32d9}
+.modal{border:1px solid #e4edf6;box-shadow:0 28px 90px #061b3060}
+.app-form input:focus,.app-form select:focus,.app-form textarea:focus{border-color:#6da0c9;box-shadow:0 0 0 3px #d9eafa}
+.app-form input,.app-form select,.app-form textarea{border-color:#dbe6f0}
+.notice{background:#eef5fb;border-color:#dfeaf4;color:#315a7b}
+.switch-auth{color:#b17a1e}
+.refresh-btn{border-color:#d7e4ef;color:#174c78}
+.global-message{background:#eaf6ef;color:#236744;border-color:#d5ebdd}
+.global-error{background:#fff0ef;color:#a33b2e;border-color:#f4d8d5}
+footer{border-top-color:#e2ebf3}
+.advertising-section{max-width:1160px;margin:0 auto 78px;min-height:320px;position:relative;overflow:hidden;border-radius:25px;padding:42px 48px;background:linear-gradient(112deg,#0d3155 0%,#15568b 56%,#1d75a9 100%);display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:24px;color:#fff;box-shadow:0 24px 50px #123b6824}
+.advertising-section:before{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff1c;border-radius:50%;right:9%;top:-190px;box-shadow:0 0 0 35px #ffffff08,0 0 0 75px #ffffff06;pointer-events:none}
+.ad-copy{position:relative;z-index:1}.ad-kicker{display:inline-flex;align-items:center;gap:8px;color:#ffcf70;font-size:9px;font-weight:800;letter-spacing:2px}
+.ad-copy h2{font:800 clamp(36px,4vw,50px)/1.06 Manrope,sans-serif;letter-spacing:-1.8px;margin:17px 0 11px;color:#fff}
+.ad-copy h2 em{font-style:normal;color:#ffca62}
+.ad-copy p{font-size:12px;line-height:1.75;color:#d4e6f4;max-width:370px;margin:0 0 18px}
+.ad-price{display:flex;align-items:flex-start;gap:7px;flex-direction:column}
+.ad-price small{font-size:8px;letter-spacing:1.6px;color:#c1d9ec;font-weight:800}
+.ad-price strong{font:800 34px Manrope;color:#ffcf70;letter-spacing:-.7px}
+.ad-price strong span{font-size:17px;letter-spacing:0;color:#fff}
+.ad-visual{height:235px;position:relative;display:grid;place-items:center}
+.ad-orbit{position:absolute;width:220px;height:220px;border:1px solid #ffffff35;border-radius:50%}
+.orbit-two{width:165px;height:165px;border-style:dashed;transform:rotate(28deg)}
+.ad-promo-card{z-index:1;width:180px;height:170px;border:1px solid #ffffff66;border-radius:22px;background:linear-gradient(145deg,#ffffff30,#ffffff0c);backdrop-filter:blur(8px);box-shadow:0 18px 50px #071d3245;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:#ffcf70;transform:rotate(-5deg)}
+.ad-promo-card b{font:800 25px/1 Manrope;text-align:center;letter-spacing:1px;color:#fff}
+.ad-promo-card span{font-size:9px;color:#d9eaf6}
+.ad-tag{position:absolute;right:2px;bottom:3px;font:800 8px Manrope;letter-spacing:2px;color:#c3dced}
+.ad-admin-control{grid-column:1/-1;position:relative;z-index:2;border-top:1px solid #ffffff35;padding-top:16px;display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.ad-admin-control label{font-size:10px;font-weight:800;color:#fff}
+.ad-admin-control>div{display:flex;gap:8px;align-items:center}
+.ad-admin-control input{width:125px;padding:9px 11px;border:1px solid #ffffff66;border-radius:8px;background:#ffffff18;color:#fff;font-size:12px;outline:none}
+.ad-admin-control input:focus{border-color:#ffcf70}
+.btn-ad-save{padding:9px 13px;border-radius:8px;background:#ffcf70;color:#123b68;font-size:10px}
+.btn-ad-save:hover{background:#ffdf9b}
+.ad-admin-control>small{font-size:9px;color:#c8dced}
+@media(max-width:1220px){.advertising-section{margin-left:5.5%;margin-right:5.5%}}
+@media(max-width:760px){
+.hero{padding-top:58px;padding-bottom:68px}.hero h1{font-size:clamp(42px,11vw,54px)}
+.advertising-section{margin:0 5% 55px;padding:29px 23px 25px;grid-template-columns:1fr;gap:4px;border-radius:20px}
+.ad-copy h2{font-size:42px}.ad-visual{height:205px}.ad-admin-control{align-items:flex-start;flex-direction:column}
+.ad-admin-control>div{width:100%}.ad-admin-control input{flex:1;width:auto}.ad-admin-control .btn{white-space:nowrap}
+}
