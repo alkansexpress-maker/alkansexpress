@@ -113,6 +113,34 @@ export default function App() {
     if (profile && showRequest) setRequest(v => ({ ...v, customer_name: profile.full_name || '', customer_phone: profile.phone || '' }))
   }, [profile, showRequest])
 
+  useEffect(() => {
+    if (!supabase) return
+    supabase.from('site_settings').select('promo_price').eq('id', 1).maybeSingle().then(({ data }) => {
+      if (data?.promo_price != null) {
+        setPromoPrice(Number(data.promo_price))
+        setPromoPriceInput(String(data.promo_price))
+      }
+    })
+  }, [])
+
+  async function savePromoPrice() {
+    if (!supabase || !isAdmin) return
+    const nextPrice = Number(promoPriceInput.replace(',', '.'))
+    if (!Number.isFinite(nextPrice) || nextPrice < 0) {
+      setError('Introduza um valor válido para a publicidade.')
+      return
+    }
+    setSavingPromoPrice(true); setError(''); setMessage('')
+    const { error } = await supabase.from('site_settings').update({ promo_price: nextPrice }).eq('id', 1)
+    if (error) setError('Não foi possível guardar o preço: ' + error.message)
+    else {
+      setPromoPrice(nextPrice)
+      setPromoPriceInput(String(nextPrice))
+      setMessage('Preço do espaço publicitário actualizado com sucesso.')
+    }
+    setSavingPromoPrice(false)
+  }
+
   const formattedOrders = useMemo(() => orders, [orders])
 
   async function handleAuth(event: FormEvent) {
