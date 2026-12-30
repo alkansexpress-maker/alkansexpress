@@ -134,6 +134,8 @@ export default function App() {
         if (error) throw error
         await loadProfile(data.user.id)
         setMessage('Sessão iniciada com sucesso.')
+        setAuthPassword('')
+        setShowLogin(false)
       }
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Não foi possível autenticar.')
@@ -244,6 +246,7 @@ export default function App() {
           <button className="btn btn-primary btn-full" disabled={busy}>{busy ? 'A processar…' : authMode === 'login' ? 'Entrar' : 'Criar conta'}</button>
         </form>
         <button className="switch-auth" onClick={() => {setAuthMode(authMode === 'login' ? 'register' : 'login');setError('');setMessage('')}}>{authMode === 'login' ? 'Ainda não tens conta? Criar conta' : 'Já tens conta? Entrar'}</button>
+        {error && <p className="inline-error" role="alert">{error}</p>}
         {message && <p className="inline-success">{message}</p>}
       </> : <>
         <h2>Preparar um pedido</h2>
