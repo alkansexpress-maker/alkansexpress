@@ -141,6 +141,17 @@ create trigger orders_record_status
 after insert or update of status on public.orders
 for each row execute function public.record_order_status_change();
 
+-- Security-definer helper avoids recursive profile-policy evaluation.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $
+  select public.is_admin();
+$;
+
 alter table public.profiles enable row level security;
 alter table public.couriers enable row level security;
 alter table public.orders enable row level security;
@@ -163,10 +174,7 @@ create policy "Admins read all profiles"
 on public.profiles for select
 to authenticated
 using (
-  exists (
-    select 1 from public.profiles p
-    where p.id = (select auth.uid()) and p.role = 'admin'
-  )
+  public.is_admin()
 );
 
 -- Orders: customers create and read only their own orders.
@@ -190,16 +198,10 @@ create policy "Admins manage orders"
 on public.orders for all
 to authenticated
 using (
-  exists (
-    select 1 from public.profiles p
-    where p.id = (select auth.uid()) and p.role = 'admin'
-  )
+  public.is_admin()
 )
 with check (
-  exists (
-    select 1 from public.profiles p
-    where p.id = (select auth.uid()) and p.role = 'admin'
-  )
+  public.is_admin()
 );
 
 -- Couriers and status history are only visible to administrators,
@@ -208,16 +210,10 @@ create policy "Admins manage couriers"
 on public.couriers for all
 to authenticated
 using (
-  exists (
-    select 1 from public.profiles p
-    where p.id = (select auth.uid()) and p.role = 'admin'
-  )
+  public.is_admin()
 )
 with check (
-  exists (
-    select 1 from public.profiles p
-    where p.id = (select auth.uid()) and p.role = 'admin'
-  )
+  public.is_admin()
 );
 
 create policy "Customers read own order history"
@@ -234,16 +230,10 @@ create policy "Admins manage order history"
 on public.order_status_history for all
 to authenticated
 using (
-  exists (
-    select 1 from public.profiles p
-    where p.id = (select auth.uid()) and p.role = 'admin'
-  )
+  public.is_admin()
 )
 with check (
-  exists (
-    select 1 from public.profiles p
-    where p.id = (select auth.uid()) and p.role = 'admin'
-  )
+  public.is_admin()
 );
 
 -- NOTE: promote the first trusted administrator manually after creating
