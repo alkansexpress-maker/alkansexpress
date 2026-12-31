@@ -274,7 +274,8 @@ export default function App() {
       <a className="brand brand-featured" href="#"><span className="brand-mark"><PackageCheck size={25}/></span><span><strong>ALKAN <b>EXPRESS</b></strong><small>RECOLHAS & ENTREGAS</small></span></a>
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
         <a href="#servicos" onClick={() => setMenuOpen(false)}>Serviços</a>
-        <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>\n        <a href="#apoio-programador" onClick={() => setMenuOpen(false)}>Apoio ao programador</a>
+        <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
+        <a href="#apoio-programador" onClick={() => setMenuOpen(false)}>Apoio ao programador</a>
         {session ? <button className="nav-login" onClick={handleSignOut}><LogOut size={16}/> Sair</button> : <button className="nav-login" onClick={() => {setAuthMode('login');setShowLogin(true);setMenuOpen(false)}}><UserRound size={16}/> Entrar</button>}
         <button className="btn btn-primary nav-cta" onClick={() => {setShowRequest(true);setMenuOpen(false)}}>Solicitar entrega <ArrowRight size={16}/></button>
       </nav>
@@ -326,9 +327,9 @@ export default function App() {
       <section className="support-section" id="apoio-programador">
         <div className="section-heading support-heading"><div><div className="eyebrow">APOIE O PROJECTO</div><h2>Apoio ao programador</h2></div><p>Se desejar apoiar a continuidade e evolução da ALKAN EXPRESS, pode utilizar um dos meios abaixo.</p></div>
         <div className="payment-grid">
-          <article className="payment-card"><div className="payment-icon"><Building2 size={25}/></div><h3>Transferência bancária</h3><p>Pagamento por IBAN</p><strong>IBAN a confirmar</strong><small>Os dados bancários serão publicados após confirmação.</small></article>
+          <article className="payment-card"><div className="payment-icon"><Building2 size={25}/></div><h3>Transferência bancária</h3><p>Pagamento por IBAN</p><strong>0040 0000 49657907101 50</strong><small>Banco BAI · Confirme os dados do beneficiário antes da transferência.</small></article>
           <article className="payment-card"><div className="payment-icon"><Smartphone size={25}/></div><h3>Multicaixa Express</h3><p>Transferência por número</p><strong>948 057 770</strong><small>Confirme o destinatário antes de concluir a transferência.</small></article>
-          <article className="payment-card"><div className="payment-icon"><CreditCard size={25}/></div><h3>PayPay África</h3><p>Pagamento digital</p><strong>PayPay África</strong><small>Solicite os dados de pagamento antes de efectuar a operação.</small></article>
+          <article className="payment-card"><div className="payment-icon"><CreditCard size={25}/></div><h3>PayPay África</h3><p>Pagamento digital</p><strong>948 057 770</strong><small>Utilize o mesmo número do Multicaixa Express.</small></article>
         </div>
         <p className="payment-note">Nota: estas opções destinam-se ao apoio voluntário ao desenvolvimento da plataforma, não ao pagamento de pedidos de recolha e entrega.</p>
       </section>
