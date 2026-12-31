@@ -354,3 +354,45 @@ footer { font-size: 11px; }
   .hero { gap: 36px; }
   .advertising-section { margin-left: 4%; margin-right: 4%; }
 }
+
+
+/* Identidade ALKAN EXPRESS e navegação compacta */
+.brand-featured { gap: 11px; transform: scale(1.04); transform-origin: left center; }
+.brand-featured .brand-mark { width: 43px; height: 43px; border-radius: 13px; box-shadow: 0 7px 20px rgba(18,59,104,.2); }
+.brand-featured strong { display:block; font-size: 19px; letter-spacing: .7px; font-weight: 900; color: #102f50; }
+.brand-featured strong b { color: #1765a5; }
+.brand-featured small { display:block; margin-top: 2px; font-weight: 700; }
+.nav { gap: clamp(12px, 1.55vw, 21px); }
+.nav a, .nav-login { white-space: nowrap; }
+.topbar { gap: 20px; }
+.nav-cta { margin-left: 2px; }
+.support-section { max-width: 1240px; margin: 0 auto; padding: 52px 4% 62px; scroll-margin-top: 85px; }
+.support-heading { margin-bottom: 22px; }
+.payment-grid { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 15px; }
+.payment-card { background: linear-gradient(145deg,#fff,#f2f7fc); border: 1px solid #dbe6f1; border-radius: 17px; padding: 22px; min-width: 0; box-shadow: 0 8px 24px rgba(16,47,80,.055); }
+.payment-icon { width: 46px; height: 46px; display:grid; place-items:center; border-radius: 13px; color:#fff; background: linear-gradient(135deg,#123b68,#2476b9); margin-bottom: 15px; }
+.payment-card h3 { margin:0 0 7px; font-size:17px; color:#102f50; }
+.payment-card p { margin:0 0 13px; color:#61778d; font-size:13px; }
+.payment-card strong { display:block; color:#14558d; font-size:19px; overflow-wrap:anywhere; }
+.payment-card small { display:block; color:#6b7f91; line-height:1.5; font-size:11px; margin-top:10px; }
+.payment-note { color:#667d92; font-size:12px; line-height:1.6; margin:15px 0 0; }
+.developer-credit { color:#526c83; font-size:11px; }
+.developer-credit b { color:#15558f; font-weight:800; }
+@media (max-width: 760px) {
+  .brand-featured { transform: none; }
+  .brand-featured strong { font-size:17px; }
+  .brand-featured .brand-mark { width:39px; height:39px; }
+  .nav { gap: 10px; padding: 16px 5%; }
+  .nav a, .nav-login { padding: 8px 0; }
+  .support-section { padding: 38px 5% 44px; }
+  .payment-grid { grid-template-columns: 1fr; gap: 11px; }
+  .payment-card { padding: 18px; }
+  .payment-card h3 { font-size:16px; }
+  .payment-card strong { font-size:18px; }
+  .developer-credit { text-align:center; }
+}
+@media (min-width: 761px) and (max-width: 980px) {
+  .nav { gap: 9px; }
+  .nav a, .nav-login { font-size:12px; }
+  .nav-cta { padding:10px 11px; font-size:12px; }
+}
