@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { ArrowRight, PackageCheck, MapPin, ShieldCheck, Clock3, Menu, X, Truck, FileText, ShoppingBag, Package, CarFront, UserRound, ChevronRight, LogOut, ClipboardList, RefreshCw, Megaphone, Save, Sparkles } from 'lucide-react'
+import { ArrowRight, PackageCheck, MapPin, ShieldCheck, Clock3, Menu, X, Truck, FileText, ShoppingBag, Package, CarFront, UserRound, ChevronRight, LogOut, ClipboardList, RefreshCw, Megaphone, Save, Sparkles, CreditCard, Building2, Smartphone } from 'lucide-react'
 import { getSupabaseClient } from './lib/supabase'
 
 const supabase = getSupabaseClient()
@@ -271,10 +271,10 @@ export default function App() {
 
   return <div className="app-shell">
     <header className="topbar">
-      <a className="brand" href="#"><span className="brand-mark"><PackageCheck size={23}/></span><span>ALKAN <b>EXPRESS</b><small>RECOLHAS & ENTREGAS</small></span></a>
+      <a className="brand brand-featured" href="#"><span className="brand-mark"><PackageCheck size={25}/></span><span><strong>ALKAN <b>EXPRESS</b></strong><small>RECOLHAS & ENTREGAS</small></span></a>
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
         <a href="#servicos" onClick={() => setMenuOpen(false)}>Serviços</a>
-        <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
+        <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>\n        <a href="#apoio-programador" onClick={() => setMenuOpen(false)}>Apoio ao programador</a>
         {session ? <button className="nav-login" onClick={handleSignOut}><LogOut size={16}/> Sair</button> : <button className="nav-login" onClick={() => {setAuthMode('login');setShowLogin(true);setMenuOpen(false)}}><UserRound size={16}/> Entrar</button>}
         <button className="btn btn-primary nav-cta" onClick={() => {setShowRequest(true);setMenuOpen(false)}}>Solicitar entrega <ArrowRight size={16}/></button>
       </nav>
@@ -323,6 +323,16 @@ export default function App() {
 
       <section className="how-section" id="como-funciona"><div className="how-intro"><div className="eyebrow">PROCESSO SIMPLES</div><h2>Três passos.<br/><em>Sem complicações.</em></h2><p>O pedido só avança depois da validação da nossa equipa. Mantém o controlo desde o primeiro momento.</p><button className="btn btn-primary" onClick={() => setShowRequest(true)}>Começar agora <ArrowRight size={17}/></button></div><div className="steps"><div className="step"><span>01</span><div><h3>Faça o seu pedido</h3><p>Indique o que pretende, os locais e os detalhes necessários.</p></div></div><div className="step"><span>02</span><div><h3>A equipa valida</h3><p>A administração analisa o pedido e confirma o serviço e o preço.</p></div></div><div className="step"><span>03</span><div><h3>Acompanhe a entrega</h3><p>Consulte o estado do pedido até à sua conclusão.</p></div></div></div></section>
 
+      <section className="support-section" id="apoio-programador">
+        <div className="section-heading support-heading"><div><div className="eyebrow">APOIE O PROJECTO</div><h2>Apoio ao programador</h2></div><p>Se desejar apoiar a continuidade e evolução da ALKAN EXPRESS, pode utilizar um dos meios abaixo.</p></div>
+        <div className="payment-grid">
+          <article className="payment-card"><div className="payment-icon"><Building2 size={25}/></div><h3>Transferência bancária</h3><p>Pagamento por IBAN</p><strong>IBAN a confirmar</strong><small>Os dados bancários serão publicados após confirmação.</small></article>
+          <article className="payment-card"><div className="payment-icon"><Smartphone size={25}/></div><h3>Multicaixa Express</h3><p>Transferência por número</p><strong>948 057 770</strong><small>Confirme o destinatário antes de concluir a transferência.</small></article>
+          <article className="payment-card"><div className="payment-icon"><CreditCard size={25}/></div><h3>PayPay África</h3><p>Pagamento digital</p><strong>PayPay África</strong><small>Solicite os dados de pagamento antes de efectuar a operação.</small></article>
+        </div>
+        <p className="payment-note">Nota: estas opções destinam-se ao apoio voluntário ao desenvolvimento da plataforma, não ao pagamento de pedidos de recolha e entrega.</p>
+      </section>
+
       {session && <section className="account-section">
         <div className="account-heading"><div><div className="eyebrow">{isAdmin ? 'PAINEL DE ADMINISTRAÇÃO' : 'ÁREA DO CLIENTE'}</div><h2>{isAdmin ? 'Gestão de pedidos' : 'Os meus pedidos'}</h2><p>Bem-vindo{profile?.full_name ? ', ' + profile.full_name : ''}.</p></div><button className="refresh-btn" onClick={() => profile && loadOrders(session.user.id, isAdmin)}><RefreshCw size={15}/> Atualizar</button></div>
         {!isConfigured && <p>Configuração do serviço indisponível.</p>}
@@ -355,7 +365,7 @@ export default function App() {
           </article>)}</div>}
       </section>}
     </main>
-    <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><PackageCheck size={20}/></span><span>ALKAN <b>EXPRESS</b><small>RECOLHAS & ENTREGAS</small></span></a><span>© {new Date().getFullYear()} ALKAN EXPRESS. Todos os direitos reservados.</span><span>Serviço com validação administrativa.</span></footer>
+    <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><PackageCheck size={20}/></span><span>ALKAN <b>EXPRESS</b><small>RECOLHAS & ENTREGAS</small></span></a><span>© {new Date().getFullYear()} ALKAN EXPRESS. Todos os direitos reservados.</span><span>Serviço com validação administrativa.</span><span className="developer-credit">Desenvolvido por <b>Alberto Sambamba Kanjonjo!</b></span></footer>
 
     {(showLogin || showRequest) && <div className="modal-backdrop" onClick={() => {setShowLogin(false);setShowRequest(false);setError('')}}><div className="modal modal-wide" onClick={e => e.stopPropagation()}><button className="modal-close" onClick={() => {setShowLogin(false);setShowRequest(false)}}><X size={20}/></button><div className="modal-symbol"><PackageCheck/></div><div className="eyebrow">ALKAN EXPRESS</div>
       {showLogin ? <>
