@@ -275,7 +275,7 @@ export default function App() {
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
         <a href="#servicos" onClick={() => setMenuOpen(false)}>Serviços</a>
         <a href="#como-funciona" onClick={() => setMenuOpen(false)}>Como funciona</a>
-        <a href="#apoio-programador" onClick={() => setMenuOpen(false)}>Apoio ao programador</a>
+        <a className="support-nav-link" href="#apoio-programador" onClick={() => setMenuOpen(false)}>Apoio</a>
         {session ? <button className="nav-login" onClick={handleSignOut}><LogOut size={16}/> Sair</button> : <button className="nav-login" onClick={() => {setAuthMode('login');setShowLogin(true);setMenuOpen(false)}}><UserRound size={16}/> Entrar</button>}
         <button className="btn btn-primary nav-cta" onClick={() => {setShowRequest(true);setMenuOpen(false)}}>Solicitar entrega <ArrowRight size={16}/></button>
       </nav>
