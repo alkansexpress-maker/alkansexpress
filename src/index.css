@@ -227,3 +227,130 @@ footer{border-top-color:#e2ebf3}
   .order-price-editor { align-items: stretch; }
   .order-price-editor .btn { width: 100%; justify-content: center; }
 }
+
+
+/* ALKAN EXPRESS — refinamento visual: ritmo, legibilidade e acabamento */
+:root {
+  --ink: #102f50;
+  --body-text: #405b73;
+}
+html { scroll-padding-top: 82px; }
+body { color: var(--ink); }
+.topbar { height: 72px; padding-left: max(calc((100vw - 1240px)/2), 4%); padding-right: max(calc((100vw - 1240px)/2), 4%); }
+.brand { font-size: 17px; }
+.brand small { font-size: 9px; letter-spacing: 1.7px; }
+.nav { gap: 25px; }
+.nav a, .nav-login { font-size: 14px; }
+.btn { font-size: 14px; padding: 13px 18px; }
+.nav-cta { padding: 12px 17px; }
+.hero, .how-section, .account-section { max-width: 1240px; }
+.hero { padding-top: 66px; padding-bottom: 70px; gap: 58px; }
+.eyebrow { font-size: 11px; letter-spacing: 1.7px; }
+.hero-lead { font-size: 17px; line-height: 1.7; }
+.text-link { font-size: 13px; }
+.trust-row { font-size: 12px; margin-top: 32px; }
+.delivery-card b { font-size: 14px; }
+.delivery-card small { font-size: 12px; }
+.art-caption b { font-size: 15px; }
+.art-caption span { font-size: 12px; }
+.service-section { padding-top: 58px; padding-bottom: 64px; }
+.section-heading { margin-bottom: 25px; }
+.section-heading h2, .how-intro h2 { font-size: 34px; }
+.section-heading>p { font-size: 14px; line-height: 1.65; }
+.service-grid { gap: 14px; }
+.service-card { min-height: 190px; padding: 20px; }
+.service-card h3 { font-size: 16px; margin-top: 14px; }
+.service-card p { font-size: 13px; line-height: 1.55; min-height: 40px; }
+.service-card button { font-size: 13px; }
+.how-section { padding-top: 64px; padding-bottom: 68px; gap: 70px; }
+.how-intro>p { font-size: 15px; line-height: 1.7; }
+.step { gap: 15px; }
+.step h3 { font-size: 16px; }
+.step p { font-size: 13px; line-height: 1.6; }
+.advertising-section { margin-bottom: 58px; min-height: 285px; padding: 34px 40px; }
+.ad-copy p { font-size: 14px; }
+.ad-kicker { font-size: 10px; }
+.ad-price small { font-size: 10px; }
+.account-section { padding-top: 48px; padding-bottom: 62px; }
+.account-heading { margin-bottom: 20px; }
+.account-heading h2 { font-size: 32px; }
+.account-heading p { font-size: 14px; }
+.refresh-btn { font-size: 13px; padding: 11px 14px; }
+.orders-list { gap: 12px; }
+.order-card { padding: 17px; }
+.order-card-top>b { font-size: 14px; }
+.status-pill { font-size: 11px; padding: 6px 9px; }
+.order-card>p { font-size: 14px; line-height: 1.55; }
+.order-route { font-size: 12px; gap: 8px; }
+.order-meta { font-size: 12px; }
+.admin-actions { align-items: flex-start; flex-direction: column; }
+.admin-actions label { font-size: 12px; }
+.admin-actions select { width: 100%; font-size: 13px; padding: 11px; }
+.order-price-editor { width: 100%; }
+.order-price-editor input { font-size: 14px; }
+.empty-orders { font-size: 13px; }
+.empty-orders b { font-size: 15px; }
+footer { font-size: 11px; }
+.global-message, .global-error { font-size: 13px; }
+.modal { width: min(100%, 480px); padding: 32px; }
+.modal h2 { font-size: 27px; }
+.app-form { gap: 14px; }
+.app-form label { font-size: 13px; gap: 7px; }
+.app-form input, .app-form select, .app-form textarea { font-size: 14px; padding: 12px 13px; }
+.notice { font-size: 12px; }
+.switch-auth, .inline-error, .inline-success { font-size: 12px; }
+
+@media (max-width: 760px) {
+  .topbar { height: 66px; padding: 0 5%; }
+  .brand { font-size: 16px; }
+  .brand small { font-size: 8px; }
+  .nav { top: 66px; gap: 14px; }
+  .nav a, .nav-login { font-size: 15px; }
+  .btn { font-size: 14px; }
+  .hero { padding: 42px 5% 46px; gap: 25px; }
+  .hero h1 { font-size: clamp(38px, 9.5vw, 48px); line-height: 1.08; margin: 15px 0 12px; }
+  .hero-lead { font-size: 15px; line-height: 1.6; }
+  .hero-actions { margin-top: 20px; gap: 15px; }
+  .trust-row { margin-top: 21px; font-size: 11px; }
+  .hero-art { height: 250px; }
+  .service-section { padding: 40px 5% 45px; }
+  .section-heading { margin-bottom: 18px; }
+  .section-heading h2 { font-size: 25px; line-height: 1.2; }
+  .section-heading>p { font-size: 13px; line-height: 1.55; }
+  .service-grid { gap: 10px; }
+  .service-card { min-height: 176px; padding: 15px 13px; }
+  .service-card h3 { font-size: 14px; }
+  .service-card p { font-size: 12px; min-height: 36px; }
+  .service-card button { font-size: 12px; }
+  .how-section { padding: 43px 5%; gap: 24px; }
+  .how-intro h2 { font-size: 31px; margin: 10px 0; }
+  .how-intro>p { font-size: 14px; }
+  .steps { gap: 17px; padding-left: 15px; }
+  .step h3 { font-size: 15px; }
+  .step p { font-size: 12px; }
+  .advertising-section { margin: 0 5% 40px; padding: 25px 20px 21px; gap: 0; }
+  .ad-copy h2 { font-size: 36px; margin: 12px 0 8px; }
+  .ad-copy p { font-size: 13px; line-height: 1.55; }
+  .ad-price strong { font-size: 30px; }
+  .ad-visual { height: 175px; }
+  .ad-promo-card { width: 150px; height: 140px; }
+  .ad-promo-card b { font-size: 22px; }
+  .ad-admin-control { gap: 10px; }
+  .ad-admin-control label, .ad-admin-control>small { font-size: 11px; }
+  .account-section { padding: 36px 5% 45px; }
+  .account-heading { margin-bottom: 16px; }
+  .account-heading h2 { font-size: 25px; }
+  .account-heading p { font-size: 13px; }
+  .order-card { padding: 15px; }
+  .order-card>p { font-size: 13px; }
+  .order-route { font-size: 11px; }
+  .order-meta { font-size: 11px; }
+  .modal { padding: 28px 21px; }
+  .modal h2 { font-size: 24px; }
+  footer { gap: 9px; padding: 20px 5%; font-size: 11px; }
+}
+@media (min-width: 761px) and (max-width: 1220px) {
+  .hero, .how-section, .account-section { margin-left: 4%; margin-right: 4%; }
+  .hero { gap: 36px; }
+  .advertising-section { margin-left: 4%; margin-right: 4%; }
+}
