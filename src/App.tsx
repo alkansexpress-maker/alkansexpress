@@ -324,16 +324,6 @@ export default function App() {
 
       <section className="how-section" id="como-funciona"><div className="how-intro"><div className="eyebrow">PROCESSO SIMPLES</div><h2>Três passos.<br/><em>Sem complicações.</em></h2><p>O pedido só avança depois da validação da nossa equipa. Mantém o controlo desde o primeiro momento.</p><button className="btn btn-primary" onClick={() => setShowRequest(true)}>Começar agora <ArrowRight size={17}/></button></div><div className="steps"><div className="step"><span>01</span><div><h3>Faça o seu pedido</h3><p>Indique o que pretende, os locais e os detalhes necessários.</p></div></div><div className="step"><span>02</span><div><h3>A equipa valida</h3><p>A administração analisa o pedido e confirma o serviço e o preço.</p></div></div><div className="step"><span>03</span><div><h3>Acompanhe a entrega</h3><p>Consulte o estado do pedido até à sua conclusão.</p></div></div></div></section>
 
-      <section className="support-section" id="apoio-programador">
-        <div className="section-heading support-heading"><div><div className="eyebrow">APOIE O PROJECTO</div><h2>Apoio ao programador</h2></div><p>Se desejar apoiar a continuidade e evolução da ALKAN EXPRESS, pode utilizar um dos meios abaixo.</p></div>
-        <div className="payment-grid">
-          <article className="payment-card"><div className="payment-icon"><Building2 size={25}/></div><h3>Transferência bancária</h3><p>Pagamento por IBAN</p><strong>0040 0000 49657907101 50</strong><small>Banco BAI · Confirme os dados do beneficiário antes da transferência.</small></article>
-          <article className="payment-card"><div className="payment-icon"><Smartphone size={25}/></div><h3>Multicaixa Express</h3><p>Transferência por número</p><strong>948 057 770</strong><small>Confirme o destinatário antes de concluir a transferência.</small></article>
-          <article className="payment-card"><div className="payment-icon"><CreditCard size={25}/></div><h3>PayPay África</h3><p>Pagamento digital</p><strong>948 057 770</strong><small>Utilize o mesmo número do Multicaixa Express.</small></article>
-        </div>
-        <p className="payment-note">Nota: estas opções destinam-se ao apoio voluntário ao desenvolvimento da plataforma, não ao pagamento de pedidos de recolha e entrega.</p>
-      </section>
-
       {session && <section className="account-section">
         <div className="account-heading"><div><div className="eyebrow">{isAdmin ? 'PAINEL DE ADMINISTRAÇÃO' : 'ÁREA DO CLIENTE'}</div><h2>{isAdmin ? 'Gestão de pedidos' : 'Os meus pedidos'}</h2><p>Bem-vindo{profile?.full_name ? ', ' + profile.full_name : ''}.</p></div><button className="refresh-btn" onClick={() => profile && loadOrders(session.user.id, isAdmin)}><RefreshCw size={15}/> Atualizar</button></div>
         {!isConfigured && <p>Configuração do serviço indisponível.</p>}
@@ -365,6 +355,19 @@ export default function App() {
             </div>}
           </article>)}</div>}
       </section>}
+
+      <details className="support-disclosure" id="apoio-programador">
+        <summary><CreditCard size={15}/> Apoio ao programador</summary>
+        <section className="support-section">
+        <div className="section-heading support-heading"><div><div className="eyebrow">APOIE O PROJECTO</div><h2>Apoio ao programador</h2></div><p>Se desejar apoiar a continuidade e evolução da ALKAN EXPRESS, pode utilizar um dos meios abaixo.</p></div>
+        <div className="payment-grid">
+          <article className="payment-card"><div className="payment-icon"><Building2 size={25}/></div><h3>Transferência bancária</h3><p>Pagamento por IBAN</p><strong>0040 0000 49657907101 50</strong><small>Banco BAI · Confirme os dados do beneficiário antes da transferência.</small></article>
+          <article className="payment-card"><div className="payment-icon"><Smartphone size={25}/></div><h3>Multicaixa Express</h3><p>Transferência por número</p><strong>948 057 770</strong><small>Confirme o destinatário antes de concluir a transferência.</small></article>
+          <article className="payment-card"><div className="payment-icon"><CreditCard size={25}/></div><h3>PayPay África</h3><p>Pagamento digital</p><strong>948 057 770</strong><small>Utilize o mesmo número do Multicaixa Express.</small></article>
+        </div>
+        <p className="payment-note">Nota: estas opções destinam-se ao apoio voluntário ao desenvolvimento da plataforma, não ao pagamento de pedidos de recolha e entrega.</p>
+        </section>
+      </details>
     </main>
     <footer><a className="brand footer-brand" href="#"><span className="brand-mark"><PackageCheck size={20}/></span><span>ALKAN <b>EXPRESS</b><small>RECOLHAS & ENTREGAS</small></span></a><span>© {new Date().getFullYear()} ALKAN EXPRESS. Todos os direitos reservados.</span><span>Serviço com validação administrativa.</span><span className="developer-credit">Desenvolvido por <b>Alberto Sambamba Kanjonjo!</b></span></footer>
 
