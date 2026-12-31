@@ -69,6 +69,7 @@ export default function App() {
   const [promoPrice, setPromoPrice] = useState(200)
   const [promoPriceInput, setPromoPriceInput] = useState('200')
   const [savingPromoPrice, setSavingPromoPrice] = useState(false)
+  const [orderPriceInputs, setOrderPriceInputs] = useState<Record<string, string>>({})
 
   const isConfigured = Boolean(supabase)
   const isAdmin = profile?.role === 'admin'
@@ -88,6 +89,7 @@ export default function App() {
     const { data, error } = await query
     if (error) { setError(error.message); return }
     setOrders((data || []) as Order[])
+    setOrderPriceInputs(Object.fromEntries((data || []).map((order: any) => [order.id, order.price == null ? '' : String(order.price)])))
   }
 
   useEffect(() => {
@@ -205,6 +207,24 @@ export default function App() {
     } finally { setBusy(false) }
   }
 
+  async function saveOrderPrice(orderId: string) {
+    if (!supabase || !isAdmin) return
+    const raw = orderPriceInputs[orderId] ?? ''
+    const nextPrice = Number(raw.trim().replace(/\\s/g, '').replace(',', '.'))
+    if (!raw.trim() || !Number.isFinite(nextPrice) || nextPrice < 0) {
+      setError('Introduza um preço válido para o pedido.')
+      return
+    }
+    setBusy(true); setError(''); setMessage('')
+    const { error } = await supabase.from('orders').update({ price: nextPrice }).eq('id', orderId)
+    if (error) setError('Não foi possível guardar o preço: ' + error.message)
+    else {
+      setMessage('Preço do pedido actualizado com sucesso.')
+      if (session) await loadOrders(session.user.id, true)
+    }
+    setBusy(false)
+  }
+
   async function changeOrderStatus(orderId: string, status: string) {
     if (!supabase) return
     setBusy(true); setError('')
@@ -276,8 +296,16 @@ export default function App() {
             <div className="order-card-top"><b>{order.reference}</b><span className={'status-pill status-' + order.status}>{statusLabels[order.status] || order.status}</span></div>
             {isAdmin && <p className="order-customer">{order.customer_name} · {order.customer_phone}</p>}
             <p>{order.description}</p><div className="order-route"><span><MapPin size={14}/> {order.pickup_address}</span><ArrowRight size={14}/><span><MapPin size={14}/> {order.destination_address}</span></div>
-            <div className="order-meta"><span>{new Date(order.created_at).toLocaleString('pt-PT')}</span><span>{order.price == null ? 'Preço por confirmar' : order.price.toLocaleString('pt-PT') + ' AOA'}</span></div>
-            {isAdmin && <div className="admin-actions"><label htmlFor={'status-' + order.id}>Estado do pedido</label><select id={'status-' + order.id} value={order.status} disabled={busy} onChange={e => changeOrderStatus(order.id, e.target.value)}>{Object.entries(statusLabels).map(([value,label]) => <option value={value} key={value}>{label}</option>)}</select></div>}
+            <div className="order-meta"><span>{new Date(order.created_at).toLocaleString('pt-PT')}</span><span>{order.price == null ? 'Preço por confirmar' : order.price.toLocaleString('pt-PT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' Kz'}</span></div>
+            {isAdmin && <div className="admin-actions">
+              <label htmlFor={'status-' + order.id}>Estado do pedido</label>
+              <select id={'status-' + order.id} value={order.status} disabled={busy} onChange={e => changeOrderStatus(order.id, e.target.value)}>{Object.entries(statusLabels).map(([value,label]) => <option value={value} key={value}>{label}</option>)}</select>
+              <label htmlFor={'price-' + order.id}>Definir preço (Kz)</label>
+              <div className="order-price-editor">
+                <input id={'price-' + order.id} type="number" min="0" step="0.01" placeholder="Ex.: 1500,00" value={orderPriceInputs[order.id] ?? ''} disabled={busy} onChange={e => setOrderPriceInputs(v => ({ ...v, [order.id]: e.target.value }))}/>
+                <button type="button" className="btn btn-ad-save" disabled={busy} onClick={() => saveOrderPrice(order.id)}><Save size={15}/> Guardar preço</button>
+              </div>
+            </div>}
           </article>)}</div>}
       </section>}
     </main>
