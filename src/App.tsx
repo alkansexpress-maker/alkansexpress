@@ -35,6 +35,7 @@ const categories = [
 ]
 
 type Profile = { id: string; full_name: string; phone: string | null; role: 'customer' | 'admin' }
+type Courier = { id: string; full_name: string; phone: string; active: boolean }
 type Order = {
   id: string
   reference: string
@@ -48,6 +49,8 @@ type Order = {
   status: string
   price: number | null
   created_at: string
+  courier_id?: string | null
+  internal_notes?: string | null
 }
 
 export default function App() {
@@ -70,6 +73,9 @@ export default function App() {
   const [promoPriceInput, setPromoPriceInput] = useState('200')
   const [savingPromoPrice, setSavingPromoPrice] = useState(false)
   const [orderPriceInputs, setOrderPriceInputs] = useState<Record<string, string>>({})
+  const [couriers, setCouriers] = useState<Courier[]>([])
+  const [courierInputs, setCourierInputs] = useState<Record<string, string>>({})
+  const [internalNoteInputs, setInternalNoteInputs] = useState<Record<string, string>>({})
 
   const isConfigured = Boolean(supabase)
   const isAdmin = profile?.role === 'admin'
@@ -90,6 +96,8 @@ export default function App() {
     if (error) { setError(error.message); return }
     setOrders((data || []) as Order[])
     setOrderPriceInputs(Object.fromEntries((data || []).map((order: any) => [order.id, order.price == null ? '' : String(order.price)])))
+    setCourierInputs(Object.fromEntries((data || []).map((order: any) => [order.id, order.courier_id || ''])))
+    setInternalNoteInputs(Object.fromEntries((data || []).map((order: any) => [order.id, order.internal_notes || ''])))
   }
 
   useEffect(() => {
@@ -108,7 +116,15 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    if (session && profile) void loadOrders(session.user.id, profile.role === 'admin')
+    if (session && profile) {
+      void loadOrders(session.user.id, profile.role === 'admin')
+      if (profile.role === 'admin' && supabase) {
+        supabase.from('couriers').select('id,full_name,phone,active').order('full_name').then(({ data, error }) => {
+          if (error) setError('Não foi possível carregar os estafetas: ' + error.message)
+          else setCouriers((data || []) as Courier[])
+        })
+      }
+    }
   }, [session, profile])
 
   useEffect(() => {
@@ -225,6 +241,25 @@ export default function App() {
     setBusy(false)
   }
 
+  async function assignCourier(orderId: string) {
+    if (!supabase || !isAdmin) return
+    const courierId = courierInputs[orderId] || null
+    setBusy(true); setError(''); setMessage('')
+    const { error } = await supabase.from('orders').update({ courier_id: courierId, status: courierId ? 'courier_assigned' : 'approved' }).eq('id', orderId)
+    if (error) setError('Não foi possível atribuir o estafeta: ' + error.message)
+    else { setMessage(courierId ? 'Estafeta atribuído com sucesso.' : 'A atribuição do estafeta foi removida.'); if (session) await loadOrders(session.user.id, true) }
+    setBusy(false)
+  }
+
+  async function saveInternalNote(orderId: string) {
+    if (!supabase || !isAdmin) return
+    setBusy(true); setError(''); setMessage('')
+    const { error } = await supabase.from('orders').update({ internal_notes: internalNoteInputs[orderId] || null }).eq('id', orderId)
+    if (error) setError('Não foi possível guardar a nota interna: ' + error.message)
+    else setMessage('Nota interna guardada. Esta informação não é apresentada ao cliente.')
+    setBusy(false)
+  }
+
   async function changeOrderStatus(orderId: string, status: string) {
     if (!supabase) return
     setBusy(true); setError('')
@@ -305,6 +340,17 @@ export default function App() {
                 <input id={'price-' + order.id} type="number" min="0" step="0.01" placeholder="Ex.: 1500,00" value={orderPriceInputs[order.id] ?? ''} disabled={busy} onChange={e => setOrderPriceInputs(v => ({ ...v, [order.id]: e.target.value }))}/>
                 <button type="button" className="btn btn-ad-save" disabled={busy} onClick={() => saveOrderPrice(order.id)}><Save size={15}/> Guardar preço</button>
               </div>
+              <label htmlFor={'courier-' + order.id}>Atribuir estafeta</label>
+              <div className="order-price-editor">
+                <select id={'courier-' + order.id} value={courierInputs[order.id] ?? ''} disabled={busy} onChange={e => setCourierInputs(v => ({ ...v, [order.id]: e.target.value }))}>
+                  <option value="">Sem estafeta atribuído</option>
+                  {couriers.filter(courier => courier.active).map(courier => <option value={courier.id} key={courier.id}>{courier.full_name} · {courier.phone}</option>)}
+                </select>
+                <button type="button" className="btn btn-ad-save" disabled={busy} onClick={() => assignCourier(order.id)}><Truck size={15}/> Atribuir</button>
+              </div>
+              <label htmlFor={'note-' + order.id}>Nota interna (só administração)</label>
+              <textarea id={'note-' + order.id} rows={2} value={internalNoteInputs[order.id] ?? ''} disabled={busy} onChange={e => setInternalNoteInputs(v => ({ ...v, [order.id]: e.target.value }))} placeholder="Observações internas sobre este pedido…"/>
+              <button type="button" className="btn btn-ad-save" disabled={busy} onClick={() => saveInternalNote(order.id)}><Save size={15}/> Guardar nota interna</button>
             </div>}
           </article>)}</div>}
       </section>}
