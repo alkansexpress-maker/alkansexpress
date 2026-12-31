@@ -396,3 +396,21 @@ footer { font-size: 11px; }
   .nav a, .nav-login { font-size:12px; }
   .nav-cta { padding:10px 11px; font-size:12px; }
 }
+
+
+/* Orders are the primary signed-in workspace; developer support stays discreet. */
+.account-section { max-width: 1440px; width: 100%; margin: 0 auto; padding: 42px clamp(20px, 4vw, 64px) 58px; }
+.support-disclosure { max-width: 1240px; margin: 12px auto 28px; padding: 0 clamp(20px, 4vw, 64px); scroll-margin-top: 90px; }
+.support-disclosure > summary { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; border: 1px solid #e1e8ef; border-radius: 20px; color: #718397; background: #f8fafc; font-size: 11px; cursor: pointer; list-style: none; transition: color .2s, background .2s, border-color .2s; }
+.support-disclosure > summary::-webkit-details-marker { display: none; }
+.support-disclosure > summary:hover { color: #15558f; background: #eef5fb; border-color: #c9dced; }
+.support-disclosure[open] > summary { color: #15558f; background: #eef5fb; border-color: #c9dced; }
+.support-disclosure .support-section { padding: 26px 0 32px; }
+.support-nav-link { opacity: .58; font-size: 12px !important; }
+.support-nav-link:hover { opacity: 1; }
+@media (max-width: 760px) {
+  .account-section { padding: 32px 5% 42px; }
+  .support-disclosure { margin: 8px auto 22px; padding: 0 5%; }
+  .support-disclosure .support-section { padding: 22px 0 28px; }
+  .support-nav-link { opacity: .72; }
+}
